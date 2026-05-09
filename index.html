@@ -1,0 +1,317 @@
+<head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#f0f6ff;--surface:#e8f1fc;--card:#ffffff;--border:#b8d4f0;
+    --accent:#2563a8;--accent2:#4a90d9;--muted:#6b9cc7;
+    --text:#1a3a5c;--text2:#3a6494;--snow:#f8fbff;--ice:#d4e8f8;
+    --mono:'Share Tech Mono','Courier Prime',monospace;
+  }
+  body{background:var(--bg);font-family:var(--mono);color:var(--text);padding:0;min-height:100vh}
+  .snowflake-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;
+    background:radial-gradient(circle at 20% 20%,rgba(184,212,240,0.3) 0%,transparent 50%),
+    radial-gradient(circle at 80% 80%,rgba(74,144,217,0.15) 0%,transparent 50%),
+    radial-gradient(circle at 60% 10%,rgba(208,232,248,0.4) 0%,transparent 40%)}
+  .wrapper{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:2rem 1.5rem}
+  .hero{text-align:center;padding:2.5rem 1rem 2rem;border-bottom:1px solid var(--border);margin-bottom:2.5rem}
+  .hero-tag{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;display:block}
+  .hero h1{font-size:2rem;font-weight:700;color:var(--accent);letter-spacing:-1px;margin-bottom:.4rem}
+  .hero h1 span{color:var(--accent2)}
+  .hero p{font-size:13px;color:var(--text2);letter-spacing:.5px}
+  .section{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:2rem;overflow:hidden}
+  .section-header{background:var(--surface);border-bottom:1px solid var(--border);padding:.9rem 1.25rem;display:flex;align-items:center;gap:.6rem}
+  .section-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .section-title{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:1px;text-transform:uppercase}
+  .section-sub{font-size:11px;color:var(--muted);margin-left:auto;letter-spacing:.5px}
+  .section-body{padding:1.25rem}
+  .desc{font-size:12.5px;color:var(--text2);line-height:1.8;margin-bottom:1rem;border-left:3px solid var(--ice);padding-left:.8rem}
+  .demo-area{background:var(--snow);border:1px solid var(--border);border-radius:8px;padding:1.1rem;margin-bottom:.8rem;min-height:60px}
+  .btn{font-family:var(--mono);font-size:12px;padding:.45rem .9rem;border-radius:6px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff;transition:all .18s;letter-spacing:.5px;margin:3px}
+  .btn:hover{background:var(--accent2);border-color:var(--accent2);transform:translateY(-1px)}
+  .btn.outline{background:transparent;color:var(--accent)}
+  .btn.outline:hover{background:var(--surface);color:var(--accent)}
+  .btn.ice{background:var(--ice);color:var(--text);border-color:var(--border)}
+  .btn.ice:hover{background:var(--surface);border-color:var(--accent2)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:.8rem}
+  .demo-box{background:var(--ice);border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:12.5px;color:var(--text);margin:.4rem 0;transition:all .3s}
+  #fade-box{width:140px;height:80px;background:linear-gradient(135deg,#4a90d9,#2563a8);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;letter-spacing:1px}
+  #slide-panel{background:var(--ice);border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:12px;color:var(--text2);line-height:1.8;display:none}
+  #anim-box{width:60px;height:60px;background:var(--accent);border-radius:10px;position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+  #style-box{padding:1rem;border-radius:8px;background:var(--ice);border:1px solid var(--border);font-size:13px;color:var(--text);transition:all .3s}
+  .traverse-list{list-style:none}
+  .traverse-list li{padding:.35rem .7rem;margin:.25rem 0;background:var(--snow);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .2s}
+  .traverse-list li.hl{background:var(--accent);color:#fff;border-color:var(--accent)}
+  #chain-output{background:#1a2f4a;color:#7ec8f0;border-radius:8px;padding:.8rem 1rem;font-size:12px;line-height:1.9;min-height:50px;font-family:var(--mono);border:1px solid #2d4a6a;white-space:pre}
+  .hl-class{background:#e0f0ff!important;border-left:4px solid #2563a8!important;color:#1a3a5c!important;padding:1rem!important;font-weight:700}
+  .footer{text-align:center;padding:2rem 0 1rem;color:var(--muted);font-size:11px;letter-spacing:1px}
+  .footer span{color:var(--accent)}
+  .snow{position:fixed;top:-10px;font-size:14px;color:rgba(74,144,217,0.25);animation:snowfall linear infinite;pointer-events:none;z-index:0}
+  @keyframes snowfall{0%{transform:translateY(-10px) rotate(0deg)}100%{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="snowflake-bg"></div>
+<div class="wrapper">
+
+  <div class="hero">
+    <h1>Latihan<span> jQuery</span></h1>
+    <p>Hide/Show → Fade → Slide → Animate → CSS → DOM → Chaining</p>
+  </div>
+
+  <!-- 1. HIDE/SHOW -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <span class="section-title">Hide / Show</span>
+      <span class="section-sub">hide() · show() · toggle()</span>
+    </div>
+    <div class="section-body">
+      <p class="desc">Menyembunyikan atau menampilkan elemen HTML. Method <code>hide()</code> mengatur display:none, <code>show()</code> membalikannya, dan <code>toggle()</code> otomatis memilih keduanya.</p>
+      <div class="demo-area">
+        <div class="demo-box" id="hs-box">Bagian ini bisa disembunyikan dan ditampilkan kembali.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="$('#hs-box').hide(400)">hide()</button>
+        <button class="btn outline" onclick="$('#hs-box').show(400)">show()</button>
+        <button class="btn ice" onclick="$('#hs-box').toggle(400)">toggle()</button>
+        <button class="btn ice" onclick="$('#hs-box').hide('slow')">hide('slow')</button>
+        <button class="btn ice" onclick="$('#hs-box').show('fast')">show('fast')</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. FADE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <span class="section-title">Fading</span>
+      <span class="section-sub">fadeIn() · fadeOut() · fadeToggle() · fadeTo()</span>
+    </div>
+    <div class="section-body">
+      <p class="desc">Efek transisi opacity dimana elemen memudar masuk atau keluar secara halus.</p>
+      <div class="demo-area" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <div id="fade-box">SNOW ❆</div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:.4rem">Opacity target</div>
+          <input type="range" id="fade-to-val" min="0" max="100" value="40" style="width:120px">
+          <span id="fade-val-label" style="font-size:11px;color:var(--text2);margin-left:6px">40%</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="$('#fade-box').fadeOut(600)">fadeOut()</button>
+        <button class="btn outline" onclick="$('#fade-box').fadeIn(600)">fadeIn()</button>
+        <button class="btn ice" onclick="$('#fade-box').fadeToggle(600)">fadeToggle()</button>
+        <button class="btn ice" onclick="$('#fade-box').fadeTo(600,$('#fade-to-val').val()/100)">fadeTo(val)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. SLIDE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <span class="section-title">Sliding</span>
+      <span class="section-sub">slideDown() · slideUp() · slideToggle()</span>
+    </div>
+    <div class="section-body">
+      <p class="desc">Cocok untuk accordion, dropdown, atau panel konten yang bisa dilipat.</p>
+      <div class="demo-area">
+        <button class="btn" id="slide-toggle-btn" onclick="toggleSlidePanel()">▼ Lihat Catatan Tersembunyi</button>
+        <div id="slide-panel" style="margin-top:.6rem">
+          <strong>❆ About Winter</strong><br>
+          Winter, the coldest season, typically runs from late December to March in the Northern Hemisphere, bringing shorter days and snow. It is defined by the winter solstice, when the Earth's axis tilts furthest from the sun. Key features include freezing temperatures, specialized animal behaviors like hibernation, and the creation of unique, six-sided snow crystals.<br>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="$('#slide-panel').slideDown(500)">slideDown()</button>
+        <button class="btn outline" onclick="$('#slide-panel').slideUp(500)">slideUp()</button>
+        <button class="btn ice" onclick="$('#slide-panel').slideToggle(500)">slideToggle()</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ANIMATE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <span class="section-title">Animation</span>
+      <span class="section-sub">animate()</span>
+    </div>
+    <div class="section-body">
+      <p class="desc">Method <code>animate()</code> mengubah properti CSS numerik secara bertahap. Gunakan nilai 'toggle' untuk membalik antar dua keadaan.</p>
+      <div class="demo-area" style="position:relative;height:110px;overflow:hidden">
+        <div id="anim-box">❆</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="animMove()">Geser Kanan</button>
+        <button class="btn outline" onclick="animReset()">Reset</button>
+        <button class="btn ice" onclick="animPulse()">Perbesar</button>
+        <button class="btn ice" onclick="animFull()">Full Sequence</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. CSS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <span class="section-title">CSS Manipulation</span>
+      <span class="section-sub">css() · addClass() · removeClass() · toggleClass()</span>
+    </div>
+    <div class="section-body">
+      <p class="desc">Method untuk membaca dan mengubah style CSS secara langsung.</p>
+      <div class="demo-area">
+        <div id="style-box">Teks ini bisa diubah gaya tampilan-nya secara dinamis via jQuery.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="$('#style-box').css({'background':'#2563a8','color':'#fff','padding':'1.2rem','border-radius':'10px'})">Terapkan Style</button>
+        <button class="btn outline" onclick="$('#style-box').css({'background':'','color':'','padding':'','border-radius':''})">Reset</button>
+        <button class="btn ice" onclick="$('#style-box').addClass('hl-class')">addClass</button>
+        <button class="btn ice" onclick="$('#style-box').removeClass('hl-class')">removeClass</button>
+        <button class="btn ice" onclick="$('#style-box').toggleClass('hl-class')">toggleClass</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. DOM TRAVERSAL -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <span class="section-title">DOM Traversal</span>
+      <span class="section-sub">parent() · children() · siblings() · find() · next() · prev()</span>
+    </div>
+    <div class="section-body">
+      <p class="desc">Navigasi dan seleksi elemen berdasarkan hubungan posisi dalam DOM tree. Bisa bergerak ke atas (parent), ke bawah (children/find), atau ke samping (siblings/next/prev).</p>
+      <div class="demo-area">
+        <div id="dom-parent" style="border:2px dashed var(--border);border-radius:8px;padding:.8rem">
+          <span style="font-size:10px;color:var(--muted)">#dom-parent</span>
+          <ul class="traverse-list" id="dom-list">
+            <li id="li-1">Item Satu</li>
+            <li id="li-2">Item Dua <em style="font-size:10px;color:var(--muted)">(posisi acuan)</em></li>
+            <li id="li-3">Item Tiga</li>
+            <li id="li-4">Item Empat</li>
+          </ul>
+        </div>
+        <div id="traverse-info" style="font-size:11px;color:var(--muted);margin-top:.5rem">← klik tombol untuk lihat hasilnya</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn ice" onclick="traverseDemo('children')">children()</button>
+        <button class="btn ice" onclick="traverseDemo('parent')">parent()</button>
+        <button class="btn ice" onclick="traverseDemo('siblings')">siblings()</button>
+        <button class="btn ice" onclick="traverseDemo('next')">next()</button>
+        <button class="btn ice" onclick="traverseDemo('prev')">prev()</button>
+        <button class="btn ice" onclick="traverseDemo('find')">find()</button>
+        <button class="btn outline" onclick="clearTraverse()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. CHAINING -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <span class="section-title">Chaining</span>
+      <span class="section-sub">method chaining · fluent interface</span>
+    </div>
+    <div class="section-body">
+      <p class="desc">Mengembalikan objek jQuery setelah setiap method, sehingga beberapa method bisa dirantai dalam satu pernyataan.</p>
+      <div class="demo-area">
+        <div id="chain-el" style="padding:.8rem;border-radius:8px;background:var(--ice);border:1px solid var(--border);font-size:13px;color:var(--text);transition:all .3s">
+          Elemen siap dirantai beberapa method sekaligus ❆
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="chainDemo1()">Rantai 3 Method</button>
+        <button class="btn ice" onclick="chainDemo2()">Rantai CSS + Animate</button>
+        <button class="btn ice" onclick="chainDemo3()">Slide + Fade</button>
+        <button class="btn outline" onclick="chainReset()">Reset</button>
+      </div>
+      <div id="chain-output">// output log muncul di sini...</div>
+    </div>
+  </div>
+
+  <div class="footer">❆ <span>jQuery Exercise </span> - Materi: Hide/Show → Chaining ❆</div>
+</div>
+
+<script>
+$(document).ready(function(){
+  $('#fade-to-val').on('input',function(){$('#fade-val-label').text($(this).val()+'%')});
+});
+function toggleSlidePanel(){
+  $('#slide-panel').slideToggle(500);
+  var open=$('#slide-panel').is(':visible');
+  $('#slide-toggle-btn').text(open?'▲ Tutup Catatan':'▼ Lihat Catatan Musim Dingin');
+}
+function animMove(){$('#anim-box').css('position','relative').animate({left:'220px'},600)}
+function animReset(){$('#anim-box').stop(true,true).animate({left:'0px',top:'0px',width:'60px',height:'60px',opacity:1},400)}
+function animPulse(){$('#anim-box').animate({width:'90px',height:'90px'},300).animate({width:'60px',height:'60px'},300)}
+function animFull(){
+  $('#anim-box').css('position','relative').stop(true,true)
+    .animate({left:'150px'},400).animate({top:'20px'},300)
+    .animate({opacity:0.4},300).animate({opacity:1,top:'0px',left:'0px'},500);
+}
+function clearTraverse(){
+  $('#dom-list li').removeClass('hl');
+  $('#dom-parent').css('border-color','var(--border)');
+  $('#traverse-info').text('← klik tombol untuk lihat hasilnya');
+}
+function traverseDemo(type){
+  clearTraverse();
+  if(type==='children'){$('#dom-list').children().addClass('hl');$('#traverse-info').text('children() → semua elemen langsung dalam #dom-list');}
+  else if(type==='parent'){$('#dom-parent').css('border-color','#2563a8');$('#traverse-info').text('parent() → #dom-parent di-highlight (border biru)');}
+  else if(type==='siblings'){$('#li-2').siblings().addClass('hl');$('#traverse-info').text('siblings() dari Item Dua → Item Satu, Tiga, Empat');}
+  else if(type==='next'){$('#li-2').next().addClass('hl');$('#traverse-info').text('next() dari Item Dua → Item Tiga');}
+  else if(type==='prev'){$('#li-2').prev().addClass('hl');$('#traverse-info').text('prev() dari Item Dua → Item Satu');}
+  else if(type==='find'){$('#dom-parent').find('li').addClass('hl');$('#traverse-info').text('find("li") dari #dom-parent → semua li dalam tree');}
+}
+function logChain(msg){
+  var cur=$('#chain-output').html();
+  if(cur==='// output log muncul di sini...') cur='';
+  $('#chain-output').html(cur+'<span style="color:#ffd080">» </span>'+msg+'\n');
+}
+function chainReset(){
+  $('#chain-el').stop(true,true).css({background:'var(--ice)',color:'var(--text)','border-left':'1px solid var(--border)',padding:'.8rem','font-size':'13px',opacity:1}).show();
+  $('#chain-output').html('// output log muncul di sini...');
+}
+function chainDemo1(){
+  chainReset();
+  setTimeout(function(){
+    $('#chain-el').css({background:'#1a2f4a',color:'#7ec8f0'}).slideUp(400).slideDown(600);
+    logChain('.css(bg,color) → .slideUp(400) → .slideDown(600)');
+  },50);
+}
+function chainDemo2(){
+  chainReset();
+  setTimeout(function(){
+    $('#chain-el').css({position:'relative',left:'0px'})
+      .animate({opacity:0.2,left:'80px'},400).animate({opacity:1,left:'0px'},500)
+      .css({'border-left':'4px solid #4a90d9','color':'#1a3a5c'});
+    logChain('.animate(opacity→0.2) → .animate(opacity→1) → .css(border)');
+  },50);
+}
+function chainDemo3(){
+  chainReset();
+  setTimeout(function(){
+    $('#chain-el').fadeOut(300,function(){
+      $(this).css({background:'#2563a8',color:'#e8f4fd'}).fadeIn(400).slideUp(500).slideDown(500);
+    });
+    logChain('.fadeOut → callback: .css → .fadeIn → .slideUp → .slideDown');
+  },50);
+}
+(function(){
+  var chars=['❄','❅','❆','·','*'];
+  for(var i=0;i<12;i++){
+    var s=document.createElement('div');
+    s.className='snow';
+    s.textContent=chars[Math.floor(Math.random()*chars.length)];
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(6+Math.random()*8)+'s';
+    s.style.animationDelay=(-Math.random()*8)+'s';
+    s.style.fontSize=(10+Math.random()*12)+'px';
+    document.body.appendChild(s);
+  }
+})();
+</script>
+</body>
